@@ -1,0 +1,94 @@
+:root{
+  color-scheme:light;
+  --bg:#fff; --panel:#f3f6f9; --ink:#17212b; --ink2:#566270; --line:#d9e0e7; --grid:#e8edf1; --link:#1b64be;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#6a4ce2; --s5:#ec4647;
+  --h0:204,227,253; --h1:14,61,126;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#191919; --panel:#242628; --ink:#efefef; --ink2:#a9b0b7; --line:#3b4045; --grid:#2c3033; --link:#84b9f3;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#9887ef; --s5:#eb6263;
+  --h0:14,45,90; --h1:182,213,248;
+}}
+*{box-sizing:border-box}
+html{scroll-padding-top:5rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 "Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+html[lang=fr] .z,html[lang=zh] .f{display:none!important}
+html[data-tilt="15"] .only0,html:not([data-tilt="15"]) .only15{display:none}
+.wrap{max-width:64rem;margin:0 auto;padding:0 1.25rem}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1rem;justify-content:space-between;padding-top:.55rem;padding-bottom:.55rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:.9375rem;line-height:1.3;padding:.5rem .85rem;border:0;background:none;color:var(--ink2);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.seg button:focus-visible{outline-offset:-3px}
+h1{font-size:clamp(2rem,1.3rem + 3vw,3.1rem);line-height:1.12;margin:2.5rem 0 1rem;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(1.5rem,1.2rem + 1vw,1.95rem);line-height:1.2;margin:0 0 .8rem;text-wrap:balance}
+h3{font-size:1.15rem;line-height:1.35;margin:2rem 0 .5rem}
+section+section{margin-top:4.5rem}
+p,ul,ol{max-width:44rem;margin:0 0 1rem}
+html[lang=zh] p,html[lang=zh] ul,html[lang=zh] ol{max-width:42rem}
+li{margin:.35rem 0}
+.lead{font-size:1.25rem;line-height:1.55}
+.note,figcaption{color:var(--ink2);font-size:.9375rem;line-height:1.5}
+a{color:var(--link);text-underline-offset:.15em}
+code{font:.92em ui-monospace,Menlo,Consolas,monospace}
+figure{margin:1.25rem 0}
+figcaption{margin-top:.5rem;max-width:44rem}
+.film video{display:block;width:100%;aspect-ratio:1280/560;background:#fff;border:1px solid var(--line);border-radius:8px}
+.steps{list-style:none;display:grid;grid-template-columns:5fr 2.2fr 5fr 2.4fr 5fr;gap:4px;margin:.5rem 0 0;padding:0;max-width:none!important}
+.steps li{margin:0}
+.steps button{width:100%;min-height:2.75rem;font:inherit;font-size:.9rem;line-height:1.25;text-align:left;padding:.45rem .5rem;border:0;border-top:5px solid var(--c);background:none;color:var(--ink2);cursor:pointer}
+.steps button[aria-current=step]{background:var(--panel);color:var(--ink);font-weight:600}
+.ask{padding-left:1.3rem}.ask li{margin:.7rem 0}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.5rem 2.25rem;align-items:center}
+.two figure{margin:.5rem 0}
+.box{background:var(--panel);border-radius:10px;padding:1.25rem 1.4rem .5rem;margin-top:2rem}
+.box h3{margin-top:0}
+.dl{list-style:none;padding:0}
+.eq{font-family:"STIX Two Text","Cambria Math",Georgia,serif;font-size:1.2rem;margin:1rem 0 1.25rem;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;font-size:.9375rem;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{padding:.45rem .8rem .45rem 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--ink2)}
+th:first-child,td:first-child,.l{text-align:left!important}
+tbody th{color:var(--ink)}
+.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.5em;background:var(--c)}
+#t-tol th:first-child{white-space:normal}
+#t-seg th:last-child{text-align:left}
+#t-tol th,#t-tol td{padding-right:.7rem}
+#t-tol th:last-child,#t-tol td:last-child{padding-right:0}
+.pct{display:inline-block;width:3.2em}
+sub,sup{line-height:0}
+#t-tilt td{text-align:center;padding:.6rem 1rem;min-width:4.2rem;border:2px solid var(--bg)}
+#t-tilt thead tr+tr th{text-align:center!important}
+#t-tilt th{border:0;padding:.5rem .9rem .5rem 0;text-align:center}
+.meter{display:inline-block;width:6.5rem;height:8px;border-radius:4px;background:var(--grid);vertical-align:middle;margin-right:.6rem;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.stat{display:flex;flex-wrap:wrap;gap:1rem 2.75rem;margin:1rem 0 .5rem}
+.stat div{max-width:15rem}.stat b{display:block;font-size:1.9rem;line-height:1.2;font-weight:600}
+.stat span{color:var(--ink2);font-size:.9375rem;line-height:1.4;display:block}
+.chart svg,.joints svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text,.joints text{fill:var(--ink2);font-size:13px;font-family:inherit}
+.chart text.k,.joints text.k{fill:var(--ink)}
+.two-svg{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.joints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem 1.5rem}
+.joints h4{font-size:.95rem;margin:0 0 .25rem;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:.3rem 1.25rem;font-size:.9375rem;color:var(--ink2);margin-bottom:.4rem}
+.key i{display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:.45rem}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.875rem;line-height:1.45;padding:.45rem .65rem;border-radius:6px;max-width:16rem;white-space:pre-line}
+footer{margin-top:4rem;padding-top:1.25rem;padding-bottom:2.5rem;border-top:1px solid var(--line)}
+@media (max-width:46rem){
+  .two,.two-svg{grid-template-columns:minmax(0,1fr)}
+  .joints{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(5,1fr)}
+  .steps button{font-size:.78rem;padding:.4rem .2rem;overflow-wrap:anywhere}
+  .seg button{padding:.5rem .6rem;font-size:.875rem}
+  .lead{font-size:1.125rem}
+  html{scroll-padding-top:7.5rem}
+  .chart text{font-size:15px}
+  .joints text{font-size:20px}
+  section+section{margin-top:3.5rem}
+}

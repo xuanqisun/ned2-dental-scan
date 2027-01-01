@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Scan dentaire avec le Niryo Ned2</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script>
+(function(){var l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
+if(l==='zh')document.documentElement.lang='zh'})();
+</script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <div class="seg" role="group" id="tilt" aria-label="Scanner / 扫描头">
+      <button type="button" data-tilt="0" aria-pressed="true"><span class="f">Scanner vertical</span><span class="z">扫描头竖直</span></button>
+      <button type="button" data-tilt="15" aria-pressed="false"><span class="f">Incliné à 15°</span><span class="z">倾斜 15°</span></button>
+    </div>
+    <div class="seg" role="group" id="lang" aria-label="Langue / 语言">
+      <button type="button" data-lang="fr" lang="fr">Français</button>
+      <button type="button" data-lang="zh" lang="zh">中文</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<section class="intro">
+  <h1><span class="f">Scan dentaire avec le Niryo Ned2</span><span class="z">用 Niryo Ned2 做牙科扫描</span></h1>
+  <p class="lead f">En simulation, le robot parcourt les trois trajectoires en un seul passage, avec la prothèse fixe. Les 154 points calculés sont tous atteignables, dans les limites articulaires de Niryo.</p>
+  <p class="lead z">仿真中，机器人能一次走完三条轨迹，牙模全程固定。154 个计算点全部可达，并且都在 Niryo 官网的关节限位以内。</p>
+  <p class="note f">Projet MESROB 2027, partie robot série. Résultats de simulation, sans essai sur le robot réel.</p>
+  <p class="note z">MESROB 2027 项目，串联机器人部分。均为仿真结果，没有在真机上试验。</p>
+
+  <figure class="film">
+    <video id="film" controls muted loop playsinline preload="metadata" poster="assets/scan_0.jpg" src="assets/scan_0.mp4"></video>
+    <ol id="steps" class="steps"></ol>
+    <figcaption>
+      <span class="f">À gauche, le robot aux dimensions réelles. À droite, la prothèse en gros plan. Vidéo accélérée 2 fois. La prothèse, son support et la base sont schématiques. Cliquez sur une étape pour y aller.</span>
+      <span class="z">左边是真实尺寸的机器人，右边是牙模特写。视频为 2 倍速。牙模、支架和底座为示意。点击步骤可以跳转。</span>
+    </figcaption>
+  </figure>
+</section>
+
+<section id="q">
+  <h2><span class="f">Trois points à valider avec l'encadrant</span><span class="z">需要老师确认的三点</span></h2>
+  <ol class="ask f">
+    <li><b>Dimensions du robot.</b> Ces résultats utilisent les dimensions réelles du Ned2, et non celles de <code>sixaxis.m</code>. Lors de la réunion, il était prévu de garder le modèle MATLAB tel quel. Ce changement est-il accepté&nbsp;? <a href="#modele">Pourquoi ce changement</a></li>
+    <li><b>Inclinaison du scanner.</b> Quel angle faut-il sur les côtés extérieur et intérieur&nbsp;?</li>
+    <li><b>Scanner.</b> Quelle est sa longueur, et comment est-il fixé&nbsp;? Ici, 100&nbsp;mm sont supposés entre la bride et la pointe.</li>
+  </ol>
+  <ol class="ask z">
+    <li><b>机器人尺寸。</b>这些结果用的是 Ned2 的真实尺寸，不是 <code>sixaxis.m</code> 的尺寸。开会时说的是保持 MATLAB 模型不变。这个改动可以吗？<a href="#modele">为什么要改</a></li>
+    <li><b>扫描头倾斜角。</b>外侧和内侧各需要倾斜多少度？</li>
+    <li><b>扫描头。</b>长度是多少，怎样安装？这里假设从法兰到尖端为 100 mm。</li>
+  </ol>
+</section>
+
+<section id="trajectoire">
+  <h2><span class="f">Une seule trajectoire continue</span><span class="z">一条连续的轨迹</span></h2>
+  <p class="f">Les trois courbes du fichier STEP sont reliées par une montée et une descente, ajoutées au bout de l'arcade. La courbe du dessus est parcourue en sens inverse. Chaque segment suit une loi polynomiale de degré 5, avec un arrêt aux quatre jonctions.</p>
+  <p class="z">STEP 文件里的三条曲线，由我们在牙弓末端加上的上升段和下降段连接起来。正上方那条反方向走。每段用五次多项式时间规律，在四个连接处停下。</p>
+  <div class="two">
+    <figure><div id="c-path" class="chart"></div>
+      <figcaption><span class="f">Vue de dessus, dans le repère du fichier STEP (mm).</span><span class="z">俯视图，STEP 文件坐标系（mm）。</span></figcaption></figure>
+    <div class="scroll"><table id="t-seg"></table></div>
+  </div>
+
+  <h3><span class="f">Équations communes aux deux robots</span><span class="z">两个机器人共用的方程</span></h3>
+  <p class="f">Les courbes d'origine sont des B-splines cubiques. Chacune est approchée par un polynôme paramétrique de degré 9, où w est la longueur d'arc normalisée&nbsp;:</p>
+  <p class="z">原始曲线是分段 3 次 B 样条。每条用一个 9 次参数多项式近似，w 是归一化弧长：</p>
+  <p class="eq">x(w) = Σ a<sub>k</sub> w<sup>k</sup>, &ensp; y(w) = Σ b<sub>k</sub> w<sup>k</sup>, &ensp; k = 0…9, &ensp; w ∈ [−1, 1]</p>
+  <div class="scroll"><table id="t-deg"></table></div>
+  <p class="f">Le degré 9 est notre choix&nbsp;: l'erreur maximale reste sous 0,26&nbsp;mm avec 10 coefficients par coordonnée.</p>
+  <p class="z">9 次是我们的选择：最大误差不超过 0.26 mm，每个坐标只需要 10 个系数。</p>
+
+  <div class="box">
+    <h3><span class="f">Pour la partie robot parallèle</span><span class="z">给并联机器人部分</span></h3>
+    <p class="f">Pour que la comparaison soit valable, les deux robots doivent suivre la même trajectoire.</p>
+    <p class="z">两个机器人要走同一条轨迹，比较才有意义。</p>
+    <ul class="dl">
+      <li><a href="assets/dental_coeffs.csv" download>dental_coeffs.csv</a> <span class="f">Coefficients des trois polynômes, en mm.</span><span class="z">三个多项式的系数，单位 mm。</span></li>
+      <li><a href="assets/joined_path.csv" download>joined_path.csv</a> <span class="f">Trajectoire complète, 10 points par seconde&nbsp;: temps, segment, x, y, z.</span><span class="z">完整轨迹，每秒 10 个点：时间、段号、x、y、z。</span></li>
+    </ul>
+    <p class="f">Mesures proposées pour la comparaison&nbsp;: |det&nbsp;J| divisé par son maximum, marge aux limites articulaires, écart à la trajectoire en mm, zone de placement possible de la prothèse.</p>
+    <p class="z">建议的比较指标：|det J| 除以最大值、离关节限位的余量、偏离轨迹的距离（mm）、牙模可以放置的范围。</p>
+  </div>
+</section>
+
+<section id="placement">
+  <h2><span class="f">Où placer la prothèse</span><span class="z">牙模放在哪里</span></h2>
+  <p class="f">À 300&nbsp;mm devant le robot, avec le plan occlusal horizontal à 110&nbsp;mm au-dessus du plan de la base. Les incisives sont tournées vers la gauche du robot. La même position convient pour le scanner vertical et incliné.</p>
+  <p class="z">机器人正前方 300 mm，咬合面保持水平，比底座平面高 110 mm，门牙朝向机器人左侧。扫描头竖直和倾斜时都用这个位置。</p>
+  <figure><div id="c-place" class="chart two-svg"></div></figure>
+
+  <h3><span class="f">Marge selon la position</span><span class="z">不同位置的余量</span></h3>
+  <p class="f"><b>Marge angulaire</b>&nbsp;: plus petit angle, sur toute la trajectoire, entre le robot et une limite articulaire ou une singularité du coude ou du poignet. C'est un indicateur défini pour ce projet. Plus il est grand, mieux c'est.</p>
+  <p class="z"><b>安全角</b>：整条轨迹上，离关节限位、肘部奇异或腕部奇异最近的角度。这是本项目自己定义的指标，越大越好。</p>
+  <div class="two">
+    <figure><div id="c-tol" class="chart"></div>
+      <figcaption><span class="f">Marge angulaire en degrés. L'étoile marque la position choisie. Dans le tableau, un seul paramètre change à la fois. Case vide&nbsp;: trajectoire impossible ou trop proche de la base.</span><span class="z">安全角，单位为度。星号是选用的位置。表格里每次只改变一个参数。空白表示走不完，或离底座太近。</span></figcaption></figure>
+    <div class="scroll"><table id="t-tol"></table></div>
+  </div>
+  <p class="f">Si les incisives font face au robot, q<sub>6</sub> dépasse sa limite. Cette orientation devient possible si le scanner est monté avec un quart de tour.</p>
+  <p class="z">如果门牙朝向机器人，q<sub>6</sub> 会超限。把扫描头转 90° 安装，这个朝向就可行。</p>
+</section>
+
+<section id="mouvement">
+  <h2><span class="f">Mouvement du robot et singularités</span><span class="z">机器人的运动和奇异性</span></h2>
+  <div id="stat" class="stat" aria-live="polite"></div>
+  <figure><div id="c-marg" class="chart"></div>
+    <figcaption><span class="f">Distance angulaire aux limites et aux singularités. Lignes verticales&nbsp;: les quatre jonctions.</span><span class="z">离限位和奇异位形的角度。竖线是四个连接处。</span></figcaption></figure>
+  <p class="f only0">Scanner vertical&nbsp;: la marge reste régulière sur toute la trajectoire.</p>
+  <p class="z only0">扫描头竖直：整条轨迹上余量都比较均匀。</p>
+  <p class="f only15">Scanner incliné&nbsp;: la singularité du poignet (q<sub>5</sub> = 0) devient la principale contrainte, surtout sur la seconde moitié du côté extérieur et la première moitié du côté intérieur.</p>
+  <p class="z only15">扫描头倾斜：腕部奇异（q<sub>5</sub> = 0）成为主要限制，特别是外圈后半段和内圈前半段。</p>
+
+  <h3><span class="f">Angles des six articulations</span><span class="z">六个关节的角度</span></h3>
+  <div id="c-joints" class="joints"></div>
+  <p class="note f">L'axe vertical couvre toute la plage autorisée de chaque articulation.</p>
+  <p class="note z">纵轴范围就是每个关节允许的全部范围。</p>
+
+  <h3><span class="f">Vitesses articulaires</span><span class="z">关节角速度</span></h3>
+  <div class="scroll"><table id="t-vel"></table></div>
+</section>
+
+<section id="inclinaison">
+  <h2><span class="f">Jusqu'où incliner le scanner</span><span class="z">扫描头最多能倾斜多少</span></h2>
+  <p class="f">Sans déplacer la prothèse, les deux côtés peuvent être inclinés jusqu'à 30°, mais la marge n'est plus que de 11,3°. À 20°, elle est de 24,4°. À 40°, la trajectoire n'est plus réalisable.</p>
+  <p class="z">牙模位置不变时，内外两侧最多可以同时倾斜 30°，但安全角只剩 11.3°。倾斜 20° 时为 24.4°。倾斜 40° 时走不完。</p>
+  <div class="scroll"><table id="t-tilt"></table></div>
+</section>
+
+<section id="modele">
+  <h2><span class="f">Modèle du robot</span><span class="z">机器人模型</span></h2>
+  <h3><span class="f">Pourquoi ne pas utiliser sixaxis.m</span><span class="z">为什么不用 sixaxis.m</span></h3>
+  <p class="f">Avec <code>sixaxis.m</code> et les limites de la partie 1, le scanner ne pouvait presque pas s'incliner et la prothèse devait être placée sous la base. Ces conclusions ne s'appliquent pas au vrai robot, pour deux raisons&nbsp;:</p>
+  <p class="z">用 <code>sixaxis.m</code> 和 Part 1 的限位计算时，扫描头几乎不能倾斜，牙模还要低于底座。这些结论不适用于真机，原因有两个：</p>
+  <ul class="f">
+    <li><b>Position zéro différente.</b> À 0°, le bras de <code>sixaxis.m</code> est tendu à l'horizontale. Celui du Ned2 a le bras vertical et l'avant-bras horizontal. Les mêmes valeurs limites n'autorisent donc pas les mêmes postures.</li>
+    <li><b>Proportions différentes.</b> Bras, avant-bras et poignet&nbsp;: 25, 55 et 55 dans <code>sixaxis.m</code>, contre environ 221, 237 et 48&nbsp;mm sur le Ned2, sans le scanner.</li>
+  </ul>
+  <ul class="z">
+    <li><b>零位不同。</b>全部为 0° 时，<code>sixaxis.m</code> 的手臂水平伸直，Ned2 是上臂竖直、前臂水平。所以相同的限位数值，允许的姿态并不相同。</li>
+    <li><b>比例不同。</b>上臂、前臂、腕部到末端：<code>sixaxis.m</code> 为 25、55、55，Ned2 约为 221、237、48 mm（不含扫描头）。</li>
+  </ul>
+
+  <h3><span class="f">Paramètres DH modifiés (Khalil)</span><span class="z">改进 DH 参数（Khalil）</span></h3>
+  <div class="scroll"><table id="t-dh"></table></div>
+  <p class="note"><span class="f">Dimensions&nbsp;: </span><span class="z">尺寸来源：</span><a href="https://github.com/NiryoRobotics/ned_ros/tree/master/niryo_robot_description/urdf/ned2">URDF, NiryoRobotics/ned_ros</a></p>
+
+  <h3><span class="f">Limites articulaires</span><span class="z">关节限位</span></h3>
+  <div class="scroll"><table id="t-lim"></table></div>
+  <p class="note"><span class="f">Source&nbsp;: </span><span class="z">来源：</span><a href="https://docs.niryo.com/robots/ned2/technical-specifications/">docs.niryo.com, Ned2, Technical specifications</a><span class="f">, consulté le 1er janvier 2027. Valeurs converties de radians en degrés.</span><span class="z">，2027 年 1 月 1 日查阅，由弧度换算为角度。</span></p>
+
+  <h3><span class="f">Cinématique inverse</span><span class="z">逆运动学</span></h3>
+  <p class="f">Chaque point a au plus 8 solutions&nbsp;: 2 pour l'épaule, 2 pour le coude, 2 pour le poignet. Celles qui dépassent les limites sont écartées, puis la plus proche de la posture précédente est retenue. Sur les deux simulations, il reste une seule solution possible à chaque instant.</p>
+  <p class="z">每个点最多有 8 组解：肩部 2 种、肘部 2 种、手腕 2 种。先去掉超限位的，再选离上一帧最近的一组。在这两个仿真里，每一帧都只剩 1 组可行解。</p>
+  <p class="f">Les singularités se lisent dans le déterminant du jacobien, à 5,5&nbsp;% près sur ces trajectoires&nbsp;:</p>
+  <p class="z">奇异位形可以从雅可比行列式看出，在这两条轨迹上近似误差不超过 5.5%：</p>
+  <p class="eq">|det J| ≈ L<sub>1</sub> L<sub>2</sub> ρ |sin(q<sub>3</sub> − 79°)| |sin q<sub>5</sub>|</p>
+  <p class="f">ρ est la distance horizontale entre le centre du poignet et l'axe 1. Les trois facteurs correspondent aux singularités de l'épaule (ρ = 0), du coude (bras tendu) et du poignet (q<sub>5</sub> = 0).</p>
+  <p class="z">ρ 是腕心到第 1 轴的水平距离。三个因子分别对应肩部奇异（ρ = 0）、肘部奇异（手臂伸直）和腕部奇异（q<sub>5</sub> = 0）。</p>
+</section>
+
+<section id="limites">
+  <h2><span class="f">Ce qui n'est pas encore vérifié</span><span class="z">还没有验证的部分</span></h2>
+  <ul class="f">
+    <li>Les collisions entre le scanner, les dents et le robot ne sont pas calculées.</li>
+    <li>La pointe du scanner suit exactement la trajectoire&nbsp;: la distance de mesure n'est pas prise en compte.</li>
+    <li>Le poids, les couples et la répétabilité du robot (±0,5&nbsp;mm selon Niryo) ne sont pas modélisés.</li>
+    <li>Les courbes sont planes. Le fichier STEP ne contient pas la surface de la prothèse.</li>
+  </ul>
+  <ul class="z">
+    <li>没有计算扫描头、牙齿和机器人之间的碰撞。</li>
+    <li>模型让扫描头尖端直接落在轨迹上，没有考虑测量距离。</li>
+    <li>没有考虑重力、力矩和机器人的重复定位误差（Niryo 给出 ±0.5 mm）。</li>
+    <li>曲线都是平面曲线，STEP 文件里没有牙模曲面。</li>
+  </ul>
+</section>
+</main>
+<footer class="wrap note">
+  <span class="f">Calculs MATLAB. Code et page réalisés avec l'aide d'une IA (Claude). Janvier 2027.</span>
+  <span class="z">用 MATLAB 计算。代码和网页由 AI（Claude）协助完成。2027 年 1 月。</span>
+</footer>
+<div id="tip" role="status" hidden></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
