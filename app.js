@@ -153,10 +153,12 @@ function tables() {
 const film = $('film');
 function steps() {
   $('steps').innerHTML = SEG().map((s, j) => `<li><button type="button" style="--c:${C[j]}" data-j="${j}">${j + 1} ${s}</button></li>`).join('');
-  $('steps').querySelectorAll('button').forEach(b => b.onclick = () => { film.currentTime = T0[+b.dataset.j] / 2 + .02; mark(); });
+  $('steps').querySelectorAll('button').forEach(b => b.onclick = () => { const t = T0[+b.dataset.j]; if (film.hidden) document.dispatchEvent(new CustomEvent('scan:seek', { detail: t })); else { film.currentTime = t / 2 + .02; mark(); } });
   mark();
 }
-function mark() { const t = film.currentTime * 2, j = Math.max(0, T0.findIndex((v, i) => t >= v && t < (T0[i + 1] ?? 1e9))); $('steps').querySelectorAll('button').forEach((b, i) => i === Math.min(j, 4) ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); }
+let t3 = 0;      // time of the 3D robot, when it replaces the video
+document.addEventListener('scan:time', e => { t3 = e.detail; mark(); });
+function mark() { const t = film.hidden ? t3 : film.currentTime * 2, j = Math.max(0, T0.findIndex((v, i) => t >= v && t < (T0[i + 1] ?? 1e9))); $('steps').querySelectorAll('button').forEach((b, i) => i === Math.min(j, 4) ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); }
 film.addEventListener('timeupdate', mark);
 
 /* ---------- state ---------- */
@@ -170,8 +172,8 @@ document.querySelectorAll('#lang button').forEach(b => b.onclick = () => { root.
 document.querySelectorAll('#tilt button').forEach(b => b.onclick = () => {
   tilt = +b.dataset.tilt; root.dataset.tilt = tilt;
   document.querySelectorAll('#tilt button').forEach(c => c.setAttribute('aria-pressed', c === b));
-  const t = film.currentTime, play = !film.paused; film.poster = `assets/scan_${tilt}.jpg`; film.src = `assets/scan_${tilt}.mp4`;
-  film.addEventListener('loadedmetadata', () => { film.currentTime = t; if (play) film.play(); }, { once: true });
+  if (!film.hidden) { const t = film.currentTime, play = !film.paused; film.poster = `assets/scan_${tilt}.jpg`; film.src = `assets/scan_${tilt}.mp4`;
+  film.addEventListener('loadedmetadata', () => { film.currentTime = t; if (play) film.play(); }, { once: true }); film.load(); }
   drawTol(); drawMotion();
   document.dispatchEvent(new Event('scan:change'));
 });

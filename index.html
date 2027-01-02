@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Scan dentaire avec le Niryo Ned2</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script>
 (function(){var l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
 if(l==='zh')document.documentElement.lang='zh'})();
@@ -35,9 +35,33 @@ if(l==='zh')document.documentElement.lang='zh'})();
   <p class="note z">MESROB 2027 项目，串联机器人部分。均为仿真结果，没有在真机上试验。</p>
 
   <figure class="film">
-    <video id="film" controls muted loop playsinline preload="metadata" poster="assets/scan_0.jpg" src="assets/scan_0.mp4"></video>
+    <div id="robot3d" hidden>
+      <div id="stageR" class="stage3d" role="img"></div>
+      <div class="ctl">
+        <button type="button" id="playR" class="play"></button>
+        <input type="range" id="timeR" min="0" max="51" step="0.1" value="0">
+        <select id="speedR" aria-label="Vitesse / 速度"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+        <div class="seg" role="group" id="modeR" aria-label="Affichage / 显示">
+          <button type="button" data-mode="robot" aria-pressed="true"><span class="f">Robot</span><span class="z">机器人</span></button>
+          <button type="button" data-mode="joints" aria-pressed="false"><span class="f">Liaisons</span><span class="z">运动副</span></button>
+        </div>
+        <div class="seg" role="group" id="viewR" aria-label="Vue / 视角">
+          <button type="button" data-view="all"><span class="f">Ensemble</span><span class="z">整体</span></button>
+          <button type="button" data-view="side"><span class="f">Côté</span><span class="z">侧视</span></button>
+          <button type="button" data-view="near"><span class="f">Prothèse</span><span class="z">牙模</span></button>
+        </div>
+      </div>
+    </div>
+    <video id="film" controls muted loop playsinline preload="none" poster="assets/scan_0.jpg" src="assets/scan_0.mp4"></video>
     <ol id="steps" class="steps"></ol>
-    <figcaption>
+    <div id="gwrap">
+      <p class="f"><b>Six liaisons pivot.</b> Angle de chaque liaison en direct, entre ses deux limites. Touchez une case pour repérer la liaison sur le robot. Le bouton «&nbsp;Liaisons&nbsp;» montre les axes de rotation&nbsp;; la flèche donne le sens positif de l'axe.</p>
+      <p class="z"><b>六个转动副。</b>实时显示每个关节的角度，以及它在上下限之间的位置。点一下方框，就能在机器人上找到对应的关节。“运动副”按钮会显示转动轴线，箭头是轴的正方向。</p>
+      <div id="gauges" class="gauges"></div>
+      <p class="note f">Faites glisser pour tourner la vue. Les axes et les longueurs sont ceux du Ned2. Les capots, la prothèse et son support sont simplifiés. <a href="assets/scan_0.mp4" download>Vidéo, scanner vertical</a>, <a href="assets/scan_15.mp4" download>vidéo, incliné à 15°</a>.</p>
+      <p class="note z">拖动可以旋转视角。关节轴线和长度是 Ned2 的真实值，外壳、牙模和支架是简化的。<a href="assets/scan_0.mp4" download>下载视频（竖直）</a>，<a href="assets/scan_15.mp4" download>下载视频（倾斜 15°）</a>。</p>
+    </div>
+    <figcaption id="filmcap">
       <span class="f">À gauche, le robot aux dimensions réelles. À droite, la prothèse en gros plan. Vidéo accélérée 2 fois. La prothèse, son support et la base sont schématiques. Cliquez sur une étape pour y aller.</span>
       <span class="z">左边是真实尺寸的机器人，右边是牙模特写。视频为 2 倍速。牙模、支架和底座为示意。点击步骤可以跳转。</span>
     </figcaption>
@@ -65,9 +89,9 @@ if(l==='zh')document.documentElement.lang='zh'})();
   <div>
     <figure>
       <div id="scan3d" hidden>
-        <div id="stage3d" role="img"></div>
+        <div id="stage3d" class="stage3d" role="img"></div>
         <div class="ctl">
-          <button type="button" id="play3d"></button>
+          <button type="button" id="play3d" class="play"></button>
           <input type="range" id="time3d" min="0" max="51" step="0.1" value="0">
           <select id="speed3d" aria-label="Vitesse / 速度"><option value="1">1×</option><option value="4" selected>4×</option><option value="8">8×</option></select>
           <div class="seg" role="group" id="view3d" aria-label="Vue / 视角">
@@ -203,8 +227,9 @@ if(l==='zh')document.documentElement.lang='zh'})();
   <span class="z">用 MATLAB 计算。代码和网页由 AI（Claude）协助完成。2027 年 1 月。</span>
 </footer>
 <div id="tip" role="status" hidden></div>
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
-<script type="module" src="scan3d.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script type="module" src="robot3d.js?v=4"></script>
+<script type="module" src="scan3d.js?v=4"></script>
 </body>
 </html>
