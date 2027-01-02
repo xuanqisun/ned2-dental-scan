@@ -45,17 +45,17 @@ if(l==='zh')document.documentElement.lang='zh'})();
 </section>
 
 <section id="q">
-  <h2><span class="f">Trois points à valider avec l'encadrant</span><span class="z">需要老师确认的三点</span></h2>
-  <ol class="ask f">
-    <li><b>Dimensions du robot.</b> Ces résultats utilisent les dimensions réelles du Ned2, et non celles de <code>sixaxis.m</code>. Lors de la réunion, il était prévu de garder le modèle MATLAB tel quel. Ce changement est-il accepté&nbsp;? <a href="#modele">Pourquoi ce changement</a></li>
-    <li><b>Inclinaison du scanner.</b> Quel angle faut-il sur les côtés extérieur et intérieur&nbsp;?</li>
-    <li><b>Scanner.</b> Quelle est sa longueur, et comment est-il fixé&nbsp;? Ici, 100&nbsp;mm sont supposés entre la bride et la pointe.</li>
-  </ol>
-  <ol class="ask z">
-    <li><b>机器人尺寸。</b>这些结果用的是 Ned2 的真实尺寸，不是 <code>sixaxis.m</code> 的尺寸。开会时说的是保持 MATLAB 模型不变。这个改动可以吗？<a href="#modele">为什么要改</a></li>
-    <li><b>扫描头倾斜角。</b>外侧和内侧各需要倾斜多少度？</li>
-    <li><b>扫描头。</b>长度是多少，怎样安装？这里假设从法兰到尖端为 100 mm。</li>
-  </ol>
+  <h2><span class="f">Hypothèses de la simulation</span><span class="z">仿真设定</span></h2>
+  <ul class="ask f">
+    <li><b>Robot.</b> Niryo Ned2 aux dimensions réelles, en mm, d'après le modèle URDF de Niryo. Les dimensions de <code>sixaxis.m</code> ne sont pas utilisées. <a href="#modele">Pourquoi ce choix</a></li>
+    <li><b>Scanner.</b> Modèle simplifié, sans référence commerciale&nbsp;: une tige droite de 100&nbsp;mm entre la bride et la pointe, alignée avec l'axe 6.</li>
+    <li><b>Inclinaison du scanner.</b> Deux cas sont simulés&nbsp;: vertical sur toute la trajectoire, ou incliné à 15° sur les côtés extérieur et intérieur, la pointe dirigée vers les dents. Sur le dessus, le scanner reste toujours vertical. D'autres angles, de 0° à 40°, sont comparés <a href="#inclinaison">plus bas</a>.</li>
+  </ul>
+  <ul class="ask z">
+    <li><b>机器人。</b>Niryo Ned2 的真实尺寸，单位 mm，来自 Niryo 官方 URDF 模型。没有使用 <code>sixaxis.m</code> 的尺寸。<a href="#modele">为什么这样选</a></li>
+    <li><b>扫描头。</b>简化模型，不对应具体的商品型号：一根直杆，从法兰到尖端长 100 mm，和第 6 轴同轴。</li>
+    <li><b>扫描头倾斜角。</b>仿真了两种情况：全程竖直；或者外侧和内侧各倾斜 15°，尖端朝向牙齿。正上方那段始终竖直。0° 到 40° 的其他角度在<a href="#inclinaison">后面</a>比较。</li>
+  </ul>
 </section>
 
 <section id="trajectoire">
