@@ -135,7 +135,7 @@ function drawMotion() {
 /* ---------- tables ---------- */
 function tables() {
   const N = SEG(), W = fixed.why();
-  table('t-seg', ['', L('Durée', '时间'), L('Détail', '说明')], N.map((s, j) => [`<span class="dot" style="--c:${C[j]}"></span>${j + 1} ${s}`, (T0[j + 1] - T0[j]) + ' s', `<span style="display:block;text-align:left;white-space:normal">${W[j]}${fixed.len[j] ? L(', ', '，') + n(fixed.len[j]) + ' mm' : ''}</span>`]));
+  table('t-seg', ['', L('Durée', '时间'), L('Détail', '说明')], N.map((s, j) => [`<button type="button" data-j="${j}"><span class="dot" style="--c:${C[j]}"></span>${j + 1} ${s}</button>`, (T0[j + 1] - T0[j]) + ' s', `<span style="display:block;text-align:left;white-space:normal">${W[j]}${fixed.len[j] ? L(', ', '，') + n(fixed.len[j]) + ' mm' : ''}</span>`]));
   const deg = [[2.52, .58, .26, .22, .13, .03], [3.52, 1.02, .39, .14, .13, .06], [3.95, 1.37, .55, .26, .12, .06]];
   table('t-deg', [L('Erreur maximale (mm) selon le degré', '不同次数的最大误差 (mm)'), 3, 5, 7, 9, 11, 15], deg.map((r, i) => [L('Courbe ', '曲线 ') + (i + 1) + L(' : ', '：') + N[2 * i].toLowerCase(), ...r.map((v, k) => k === 3 ? '<b>' + n(v, 2) + '</b>' : n(v, 2))]));
   table('t-tol', [L('Zone avec au moins 20° de marge', '安全角不低于 20° 的范围'), L('Vertical', '竖直'), L('Incliné 15°', '倾斜 15°')], [
@@ -164,6 +164,7 @@ function all() {
   document.title = L('Scan dentaire avec le Niryo Ned2', '用 Niryo Ned2 做牙科扫描');
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === root.lang));
   steps(); drawPath(); drawPlace(); drawTol(); drawMotion(); tables();
+  document.dispatchEvent(new Event('scan:change'));
 }
 document.querySelectorAll('#lang button').forEach(b => b.onclick = () => { root.lang = b.dataset.lang; try { localStorage.setItem('lang', root.lang); } catch (e) { } all(); });
 document.querySelectorAll('#tilt button').forEach(b => b.onclick = () => {
@@ -172,6 +173,7 @@ document.querySelectorAll('#tilt button').forEach(b => b.onclick = () => {
   const t = film.currentTime, play = !film.paused; film.poster = `assets/scan_${tilt}.jpg`; film.src = `assets/scan_${tilt}.mp4`;
   film.addEventListener('loadedmetadata', () => { film.currentTime = t; if (play) film.play(); }, { once: true });
   drawTol(); drawMotion();
+  document.dispatchEvent(new Event('scan:change'));
 });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', all);
 let w0 = innerWidth < 600; addEventListener('resize', () => { if ((innerWidth < 600) !== w0) { w0 = !w0; drawMotion(); } });

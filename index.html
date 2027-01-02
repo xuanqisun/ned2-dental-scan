@@ -62,9 +62,26 @@ if(l==='zh')document.documentElement.lang='zh'})();
   <h2><span class="f">Une seule trajectoire continue</span><span class="z">一条连续的轨迹</span></h2>
   <p class="f">Les trois courbes du fichier STEP sont reliées par une montée et une descente, ajoutées au bout de l'arcade. La courbe du dessus est parcourue en sens inverse. Chaque segment suit une loi polynomiale de degré 5, avec un arrêt aux quatre jonctions.</p>
   <p class="z">STEP 文件里的三条曲线，由我们在牙弓末端加上的上升段和下降段连接起来。正上方那条反方向走。每段用五次多项式时间规律，在四个连接处停下。</p>
-  <div class="two">
-    <figure><div id="c-path" class="chart"></div>
-      <figcaption><span class="f">Vue de dessus, dans le repère du fichier STEP (mm).</span><span class="z">俯视图，STEP 文件坐标系（mm）。</span></figcaption></figure>
+  <div>
+    <figure>
+      <div id="scan3d" hidden>
+        <div id="stage3d" role="img"></div>
+        <div class="ctl">
+          <button type="button" id="play3d"></button>
+          <input type="range" id="time3d" min="0" max="51" step="0.1" value="0">
+          <select id="speed3d" aria-label="Vitesse / 速度"><option value="1">1×</option><option value="4" selected>4×</option><option value="8">8×</option></select>
+          <div class="seg" role="group" id="view3d" aria-label="Vue / 视角">
+            <button type="button" data-view="iso"><span class="f">3D</span><span class="z">3D</span></button>
+            <button type="button" data-view="top"><span class="f">Dessus</span><span class="z">俯视</span></button>
+            <button type="button" data-view="side"><span class="f">Côté</span><span class="z">侧视</span></button>
+          </div>
+        </div>
+        <p id="read3d" class="note"></p>
+        <p class="note f">Faites glisser pour tourner la vue. Grille de 10&nbsp;mm, repère du fichier STEP. L'arcade est schématique et seul le bout du scanner est dessiné. Le bouton en haut de la page change son inclinaison.</p>
+        <p class="note z">拖动可以旋转视角。网格每格 10 mm，STEP 文件坐标系。牙弓为示意，扫描头只画了前端。页面顶部的按钮可以切换倾斜角。</p>
+      </div>
+      <div id="c-path" class="chart"></div>
+      <figcaption id="flatcap"><span class="f">Vue de dessus, dans le repère du fichier STEP (mm).</span><span class="z">俯视图，STEP 文件坐标系（mm）。</span></figcaption></figure>
     <div class="scroll"><table id="t-seg"></table></div>
   </div>
 
@@ -188,5 +205,6 @@ if(l==='zh')document.documentElement.lang='zh'})();
 <div id="tip" role="status" hidden></div>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script type="module" src="scan3d.js"></script>
 </body>
 </html>
