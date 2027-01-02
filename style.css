@@ -11,7 +11,7 @@
   --h0:14,45,90; --h1:182,213,248;
 }}
 *{box-sizing:border-box}
-html{scroll-padding-top:5rem;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:calc(var(--bar,3.6rem) + 1.25rem);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 "Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
 html[lang=fr] .z,html[lang=zh] .f{display:none!important}
 html[data-tilt="15"] .only0,html:not([data-tilt="15"]) .only15{display:none}
@@ -104,6 +104,32 @@ html:has(#robot3d[hidden]) #gwrap{display:none}
 .g2{font-size:.75rem;color:var(--ink2)}
 .trk{display:block;position:relative;height:6px;border-radius:3px;background:var(--grid);margin:.45rem 0 .25rem}
 .trk i{position:absolute;top:-4px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--s1)}
+.page{display:grid;grid-template-columns:minmax(0,1fr)}
+main{container-type:inline-size;min-width:0}
+.take{font-size:1.2rem;line-height:1.5}
+#resultat{padding-top:.1px}
+#t-bref th:last-child,#t-bref td:last-child{text-align:left;white-space:normal;min-width:15rem;color:var(--ink2);padding-left:.8rem}
+#t-bref td{font-weight:600}#t-bref td:last-child{font-weight:400}#t-bref th:first-child{white-space:normal;min-width:9rem}
+summary{cursor:pointer;color:var(--link);padding:.35rem 0}
+#tocb{font:inherit;font-size:.9375rem;line-height:1.3;padding:.5rem .85rem;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+.case{align-self:center;margin-right:-.4rem;color:var(--ink2);font-size:.9375rem}
+.bar #lang{margin-left:auto}
+#toc{display:none;position:fixed;z-index:6;top:var(--bar,3.6rem);left:0;right:0;max-height:calc(100dvh - var(--bar,3.6rem));overflow:auto;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgb(0 0 0/.14);padding:.5rem 1.25rem 1rem}
+#toc.open{display:block}
+#toc ol{list-style:none;margin:0;padding:0;max-width:none}
+#toc li{margin:0}
+#toc li:nth-child(3),#toc li:nth-child(10){margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+#toc a{display:block;padding:.5rem .7rem;border-radius:6px;color:var(--ink2);text-decoration:none;font-size:.9375rem;line-height:1.35}
+#toc a:hover{color:var(--ink);background:var(--panel)}
+#toc a[aria-current]{color:var(--ink);font-weight:600;background:var(--panel)}
+@media (min-width:62rem){
+  .bar .wrap,.page,footer.wrap{max-width:80rem}
+  .page{grid-template-columns:13.5rem minmax(0,1fr);gap:2.75rem}
+  #tocb{display:none}
+  #toc{display:block;position:sticky;z-index:1;top:calc(var(--bar,3.6rem) + 1.5rem);align-self:start;max-height:calc(100dvh - var(--bar,3.6rem) - 2rem);margin-top:2.5rem;padding:0;border:0;box-shadow:none}
+}
+@container (max-width:52rem){.two{grid-template-columns:minmax(0,1fr)}.two .chart{max-width:34rem}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.875rem;line-height:1.45;padding:.45rem .65rem;border-radius:6px;max-width:16rem;white-space:pre-line}
 footer{margin-top:4rem;padding-top:1.25rem;padding-bottom:2.5rem;border-top:1px solid var(--line)}
 @media (max-width:46rem){
@@ -112,9 +138,13 @@ footer{margin-top:4rem;padding-top:1.25rem;padding-bottom:2.5rem;border-top:1px 
   .steps{grid-template-columns:repeat(5,1fr)}
   .steps button{font-size:.78rem;padding:.4rem .2rem;overflow-wrap:anywhere}
   .seg button{padding:.5rem .6rem;font-size:.875rem}
+  .case{display:none}.bar #tilt{order:-2}.bar .wrap::before{content:"";order:-1;flex-basis:100%;margin-top:-.5rem}
   .lead{font-size:1.125rem}
-  html{scroll-padding-top:7.5rem}
   .stage3d{aspect-ratio:1/1!important}
+  #t-bref,#t-bref tbody,#t-bref thead{display:block}
+  #t-bref tr{display:grid;grid-template-columns:minmax(0,1fr) 5.2rem 6rem;align-items:end;border-bottom:1px solid var(--line);padding:.35rem 0}
+  #t-bref th,#t-bref td{border:0;padding:.15rem 0}#t-bref th:first-child{min-width:0}
+  #t-bref td:last-child{grid-column:1/-1;min-width:0;padding:0}#t-bref th:last-child{display:none}
   .l3.joint{font-size:.6875rem;padding:0 .3rem}
   .gauges{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .chart text{font-size:15px}

@@ -1,6 +1,6 @@
 // 3D model of the Ned2, built on the same modified DH table (Khalil) as the MATLAB code.
 // Axis positions and lengths are the real ones (mm). The covers are simplified shapes, not Niryo's CAD.
-import * as THREE from './vendor/three.min.js?v=4';
+import * as THREE from './vendor/three.min.js?v=5';
 
 const RAD = Math.PI / 180;
 export const DH = { alpha: [0, 90, 0, 90, -90, 90], d: [0, 0, 221.3, 32.5, 0, 9.25], off: [0, 86.9, 3.1, 0, 0, 0], r: [166.3, 0, 0, 235, 0, 48.2], tool: 100 };

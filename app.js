@@ -136,6 +136,11 @@ function drawMotion() {
 function tables() {
   const N = SEG(), W = fixed.why();
   table('t-seg', ['', L('Durée', '时间'), L('Détail', '说明')], N.map((s, j) => [`<button type="button" data-j="${j}"><span class="dot" style="--c:${C[j]}"></span>${j + 1} ${s}</button>`, (T0[j + 1] - T0[j]) + ' s', `<span style="display:block;text-align:left;white-space:normal">${W[j]}${fixed.len[j] ? L(', ', '，') + n(fixed.len[j]) + ' mm' : ''}</span>`]));
+  table('t-bref', ['', L('Vertical', '竖直'), L('Incliné à 15°', '倾斜 15°'), L('Ce que cela veut dire', '含义')], [
+    [L('Points atteints', '到达的点'), '154 / 154', '154 / 154', L('Le robot atteint toute la trajectoire.', '整条轨迹都能走到。')],
+    [`<a href="#marge">${L('Marge angulaire minimale', '最小安全角')}</a>`, n(47) + '°', n(30.9) + '°', L('Distance à la limite ou à la singularité la plus proche. Plus grand est mieux.', '离最近的限位或奇异位形还有多少度，越大越好。')],
+    [L('|det J|, minimum / maximum', '|det J| 最小值 / 最大值'), L('71 %', '71%'), L('31 %', '31%'), L('Près de 0 %, le robot serait proche d’une singularité.', '接近 0% 就说明靠近奇异位形。')],
+    [L('Vitesse, part de la limite', '角速度占上限的比例'), ...[D.t0, D.t15].map(d => n(Math.max(...d.qd.map((v, j) => Math.max(...v.map(Math.abs)) / D.vmax[j])) * 100, 0) + L(' %', '%')), L('Articulation la plus sollicitée (q6).', '负担最重的关节（q6）。')]]);
   const deg = [[2.52, .58, .26, .22, .13, .03], [3.52, 1.02, .39, .14, .13, .06], [3.95, 1.37, .55, .26, .12, .06]];
   table('t-deg', [L('Erreur maximale (mm) selon le degré', '不同次数的最大误差 (mm)'), 3, 5, 7, 9, 11, 15], deg.map((r, i) => [L('Courbe ', '曲线 ') + (i + 1) + L(' : ', '：') + N[2 * i].toLowerCase(), ...r.map((v, k) => k === 3 ? '<b>' + n(v, 2) + '</b>' : n(v, 2))]));
   table('t-tol', [L('Zone avec au moins 20° de marge', '安全角不低于 20° 的范围'), L('Vertical', '竖直'), L('Incliné 15°', '倾斜 15°')], [
@@ -180,4 +185,21 @@ document.querySelectorAll('#tilt button').forEach(b => b.onclick = () => {
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', all);
 let w0 = innerWidth < 600; addEventListener('resize', () => { if ((innerWidth < 600) !== w0) { w0 = !w0; drawMotion(); } });
 all();
+
+/* ---------- table of contents ---------- */
+const toc = $('toc'), tocb = $('tocb'), bar = document.querySelector('.bar'), links = [...toc.querySelectorAll('a')], parts = links.map(a => document.querySelector(a.getAttribute('href')));
+const openToc = on => { toc.classList.toggle('open', on); tocb.setAttribute('aria-expanded', on); };
+tocb.onclick = () => openToc(!toc.classList.contains('open'));
+toc.addEventListener('click', e => { if (e.target.closest('a')) openToc(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && toc.classList.contains('open')) { openToc(false); tocb.focus(); } });
+document.addEventListener('click', e => { if (!toc.contains(e.target) && !tocb.contains(e.target)) openToc(false); });
+const barSize = () => root.style.setProperty('--bar', bar.offsetHeight + 'px');
+barSize(); new ResizeObserver(barSize).observe(bar);
+function spy() {
+  const y = bar.offsetHeight + innerHeight * .25, end = innerHeight + scrollY >= root.scrollHeight - 4;
+  let k = 0; parts.forEach((p, i) => { if (p.getBoundingClientRect().top <= y) k = i; }); if (end) k = parts.length - 1;
+  links.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+}
+addEventListener('scroll', spy, { passive: true });
+addEventListener('load', () => { const p = location.hash && document.querySelector(location.hash); if (p) p.scrollIntoView({ behavior: 'instant' }); spy(); });
 })();
