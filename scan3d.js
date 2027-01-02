@@ -1,6 +1,6 @@
 // 3D view of the joined scan. Frame of the STEP file, in mm, z up.
-import * as THREE from './vendor/three.min.js?v=5';
-import { D, T0, L, V, num, css, tilt, sample, segOf, segNames, createView, createPath } from './view3d.js?v=5';
+import * as THREE from './vendor/three.min.js?v=6';
+import { D, T0, L, V, num, css, tilt, sample, segOf, segNames, createView, createPath } from './view3d.js?v=6';
 
 const $ = id => document.getElementById(id), A = D.anim;
 let now = -1;

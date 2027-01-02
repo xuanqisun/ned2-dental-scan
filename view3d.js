@@ -1,5 +1,5 @@
 // Shared parts of the two 3D views: player, camera, labels, scanned path.
-import * as THREE from './vendor/three.min.js?v=5';      // three.js 0.188, only the parts used here
+import * as THREE from './vendor/three.min.js?v=6';      // three.js 0.188, only the parts used here
 
 const root = document.documentElement;
 export const D = window.SCAN ?? globalThis.SCAN, T0 = [0, 15, 18, 33, 36, 51], END = 51, DT = 0.1;

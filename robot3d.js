@@ -1,7 +1,7 @@
 // 3D view of the whole robot during the joined scan. Base frame, in mm, z up.
-import * as THREE from './vendor/three.min.js?v=5';
-import { D, L, num, css, tilt, sample, createView, createPath } from './view3d.js?v=5';
-import { createRobot } from './ned2model.js?v=5';
+import * as THREE from './vendor/three.min.js?v=6';
+import { D, L, num, css, tilt, sample, createView, createPath } from './view3d.js?v=6';
+import { createRobot } from './ned2model.js?v=6';
 
 const $ = id => document.getElementById(id), A = D.anim;
 const view = createView({ box: $('robot3d'), stage: $('stageR'), play: $('playR'), bar: $('timeR'), speed: $('speedR'), views: $('viewR') }, {

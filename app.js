@@ -93,8 +93,8 @@ function drawTol() {
   });
   M.x.forEach((x, b) => { if (b % 2 === 0) s += txt(x0 + b * w + w / 2, y0 + nz * h + 18, x); });
   s += txt(x0 + nx * w / 2, y0 + nz * h + 40, L('distance x devant le robot (mm)', '正前方距离 x (mm)')) + `<text transform="translate(11 ${y0 + nz * h / 2}) rotate(-90)" text-anchor="middle">${L('hauteur z (mm)', '高度 z (mm)')}</text>`;
-  $('c-tol').innerHTML = svg(x0 + nx * w + 6, y0 + nz * h + 48, s, L('Marge angulaire selon la position de la prothèse', '不同牙模位置的安全角'));
-  $('c-tol').querySelectorAll('rect').forEach(r => { r.onpointermove = e => showTip(e, `x = ${r.dataset.x} mm, z = ${r.dataset.z} mm\n` + (r.dataset.v ? L('Marge ', '安全角 ') + n(+r.dataset.v) + '°' : L('Impossible ou trop près de la base', '走不完或离底座太近'))); r.onpointerleave = hideTip; });
+  $('c-tol').innerHTML = svg(x0 + nx * w + 6, y0 + nz * h + 48, s, L('Marge angulaire selon la position de la prothèse', '不同牙模位置的角度裕度'));
+  $('c-tol').querySelectorAll('rect').forEach(r => { r.onpointermove = e => showTip(e, `x = ${r.dataset.x} mm, z = ${r.dataset.z} mm\n` + (r.dataset.v ? L('Marge ', '角度裕度 ') + n(+r.dataset.v) + '°' : L('Non réalisable ou trop proche de la base', '不可行或距底座过近'))); r.onpointerleave = hideTip; });
 }
 
 /* ---------- line charts ---------- */
@@ -119,7 +119,7 @@ function lines(el, o) {
 }
 function drawMotion() {
   const d = cur(), el = $('c-marg'), small = innerWidth < 600; el.innerHTML = '';
-  lines(el, { w: small ? 440 : 960, h: small ? 330 : 340, m: [26, 10, 46, 40], lo: 0, hi: 120, yt: [0, 20, 40, 60, 80, 100, 120], xt: [0, 10, 20, 30, 40, 50], labels: 1, xl: 1, key: 1, label: L('Distance aux limites et singularités au cours du temps', '离限位和奇异位形的角度随时间变化'),
+  lines(el, { w: small ? 440 : 960, h: small ? 330 : 340, m: [26, 10, 46, 40], lo: 0, hi: 120, yt: [0, 20, 40, 60, 80, 100, 120], xt: [0, 10, 20, 30, 40, 50], labels: 1, xl: 1, key: 1, label: L('Distance aux limites et singularités au cours du temps', '到关节限位和奇异位形的角距离随时间变化'),
     s: [{ n: L('limite articulaire', '关节限位'), v: d.marg, c: C[0] }, { n: L('singularité du coude', '肘部奇异'), v: d.elb, c: C[1] }, { n: L('singularité du poignet', '腕部奇异'), v: d.wri, c: C[2] }] });
   const J = $('c-joints'); J.innerHTML = '';
   for (let j = 0; j < 6; j++) {
@@ -128,26 +128,26 @@ function drawMotion() {
   }
   const S = tilt ? ['30,9°', '30.9°', 'singularité du poignet, côté extérieur', '腕部奇异，外圈'] : ['47,0°', '47.0°', 'limite de q2, début de la montée', 'q2 限位，上升段开始处'];
   const E = tilt ? ['0,60 mm', '0.60 mm', '31 %', '31%'] : ['0,35 mm', '0.35 mm', '71 %', '71%'];
-  $('stat').innerHTML = [[L(S[0], S[1]), L('marge angulaire minimale', '最小安全角') + (fr() ? ' : ' : '：') + L(S[2], S[3])], [L(E[2], E[3]), L('|det J| minimal par rapport à son maximum', '|det J| 最小值与最大值之比')], [L(E[0], E[1]), L('écart maximal en interpolation articulaire, avec 16 points par courbe', '关节空间插值的最大偏离，每条曲线 16 个途经点')]].map(a => `<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
-  table('t-vel', ['', L('Vitesse max. (°/s)', '最大角速度 (°/s)'), L('Limite Niryo (°/s)', '官网上限 (°/s)'), L('Part de la limite', '占上限的比例')], d.qd.map((v, j) => { const m = Math.max(...v.map(Math.abs)), p = m / D.vmax[j] * 100; return [`q<sub>${j + 1}</sub>`, n(m), n(D.vmax[j], 0), `<span class="meter"><i style="width:${p}%"></i></span><span class="pct">${n(p, 0)}${fr() ? ' ' : ''}%</span>`]; }));
+  $('stat').innerHTML = [[L(S[0], S[1]), L('marge angulaire minimale', '最小角度裕度') + (fr() ? ' : ' : '：') + L(S[2], S[3])], [L(E[2], E[3]), L('min |det J| / max |det J|', 'min |det J| / max |det J|')], [L(E[0], E[1]), L('écart maximal à la trajectoire en interpolation articulaire, 16 points par courbe', '关节空间插值的最大轨迹偏差，每条曲线 16 个途经点')]].map(a => `<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+  table('t-vel', ['', L('Vitesse max. (°/s)', '最大速度 (°/s)'), L('Limite Niryo (°/s)', '速度上限 (°/s)'), L('Vitesse max. / limite', '最大速度 / 上限')], d.qd.map((v, j) => { const m = Math.max(...v.map(Math.abs)), p = m / D.vmax[j] * 100; return [`q<sub>${j + 1}</sub>`, n(m), n(D.vmax[j], 0), `<span class="meter"><i style="width:${p}%"></i></span><span class="pct">${n(p, 0)}${fr() ? ' ' : ''}%</span>`]; }));
 }
 
 /* ---------- tables ---------- */
 function tables() {
   const N = SEG(), W = fixed.why();
   table('t-seg', ['', L('Durée', '时间'), L('Détail', '说明')], N.map((s, j) => [`<button type="button" data-j="${j}"><span class="dot" style="--c:${C[j]}"></span>${j + 1} ${s}</button>`, (T0[j + 1] - T0[j]) + ' s', `<span style="display:block;text-align:left;white-space:normal">${W[j]}${fixed.len[j] ? L(', ', '，') + n(fixed.len[j]) + ' mm' : ''}</span>`]));
-  table('t-bref', ['', L('Vertical', '竖直'), L('Incliné à 15°', '倾斜 15°'), L('Ce que cela veut dire', '含义')], [
-    [L('Points atteints', '到达的点'), '154 / 154', '154 / 154', L('Le robot atteint toute la trajectoire.', '整条轨迹都能走到。')],
-    [`<a href="#marge">${L('Marge angulaire minimale', '最小安全角')}</a>`, n(47) + '°', n(30.9) + '°', L('Distance à la limite ou à la singularité la plus proche. Plus grand est mieux.', '离最近的限位或奇异位形还有多少度，越大越好。')],
-    [L('|det J|, minimum / maximum', '|det J| 最小值 / 最大值'), L('71 %', '71%'), L('31 %', '31%'), L('Près de 0 %, le robot serait proche d’une singularité.', '接近 0% 就说明靠近奇异位形。')],
-    [L('Vitesse, part de la limite', '角速度占上限的比例'), ...[D.t0, D.t15].map(d => n(Math.max(...d.qd.map((v, j) => Math.max(...v.map(Math.abs)) / D.vmax[j])) * 100, 0) + L(' %', '%')), L('Articulation la plus sollicitée (q6).', '负担最重的关节（q6）。')]]);
+  table('t-bref', ['', L('Vertical', '竖直'), L('Incliné à 15°', '倾斜 15°'), L('Remarque', '说明')], [
+    [L('Points atteignables', '可达点数'), '154 / 154', '154 / 154', L('Échantillonnage à 3 Hz', '采样频率 3 Hz')],
+    [`<a href="#marge">${L('Marge angulaire minimale', '最小角度裕度')}</a>`, n(47) + '°', n(30.9) + '°', L('Distance à la limite ou à la singularité la plus proche', '到最近的关节限位或奇异位形的角距离')],
+    [L('min |det J| / max |det J|', 'min |det J| / max |det J|'), L('71 %', '71%'), L('31 %', '31%'), L('Nul à une singularité', '奇异位形处为 0')],
+    [L('Vitesse maximale / limite', '最大关节速度 / 速度上限'), ...[D.t0, D.t15].map(d => n(Math.max(...d.qd.map((v, j) => Math.max(...v.map(Math.abs)) / D.vmax[j])) * 100, 0) + L(' %', '%')), L('Atteinte par q6', '出现在 q6')]]);
   const deg = [[2.52, .58, .26, .22, .13, .03], [3.52, 1.02, .39, .14, .13, .06], [3.95, 1.37, .55, .26, .12, .06]];
   table('t-deg', [L('Erreur maximale (mm) selon le degré', '不同次数的最大误差 (mm)'), 3, 5, 7, 9, 11, 15], deg.map((r, i) => [L('Courbe ', '曲线 ') + (i + 1) + L(' : ', '：') + N[2 * i].toLowerCase(), ...r.map((v, k) => k === 3 ? '<b>' + n(v, 2) + '</b>' : n(v, 2))]));
-  table('t-tol', [L('Zone avec au moins 20° de marge', '安全角不低于 20° 的范围'), L('Vertical', '竖直'), L('Incliné 15°', '倾斜 15°')], [
+  table('t-tol', [L('Zone avec au moins 20° de marge', '角度裕度不低于 20° 的范围'), L('Vertical', '竖直'), L('Incliné 15°', '倾斜 15°')], [
     [L('Distance x', '前后距离 x'), L('200 à 400 mm', '200–400 mm'), L('240 à 360 mm', '240–360 mm')], [L('Hauteur z', '高度 z'), L('30 à 210 mm', '30–210 mm'), L('70 à 170 mm', '70–170 mm')],
     [L('Rotation à plat', '水平转角'), L('−40° à +30°', '−40° 到 +30°'), L('−30° à +20°', '−30° 到 +20°')], [L('Inclinaison avant-arrière', '前后倾斜'), '±20°', '±5°'], [L('Inclinaison latérale', '左右倾斜'), '±20°', '±20°']]);
   const A = [[47.0, 40.7, 27.1, 13.0, null], [37.3, 37.3, 27.1, 13.0, null], [24.4, 24.4, 24.4, 13.0, null], [11.3, 11.3, 11.3, 11.3, null], [null, null, null, null, null]], a = [0, 10, 20, 30, 40];
-  $('t-tilt').innerHTML = `<thead><tr><th class="l" rowspan="2">${L('Côté extérieur', '外圈倾斜')}</th><th colspan="5">${L('Côté intérieur', '内圈倾斜')}</th></tr><tr>${a.map(v => `<th scope="col">${v}°</th>`).join('')}</tr></thead><tbody>` + A.map((r, i) => `<tr><th scope="row" class="l">${a[i]}°</th>` + r.map(v => { if (v === null) return `<td style="color:var(--ink2);background:var(--panel)">${L('impossible', '不可行')}</td>`; const c = mix(v); return `<td style="background:${c.bg};color:${inkOn(c.t)}">${n(v)}°</td>`; }).join('') + '</tr>').join('') + '</tbody>';
+  $('t-tilt').innerHTML = `<thead><tr><th class="l" rowspan="2">${L('Côté extérieur', '外圈倾斜')}</th><th colspan="5">${L('Côté intérieur', '内圈倾斜')}</th></tr><tr>${a.map(v => `<th scope="col">${v}°</th>`).join('')}</tr></thead><tbody>` + A.map((r, i) => `<tr><th scope="row" class="l">${a[i]}°</th>` + r.map(v => { if (v === null) return `<td style="color:var(--ink2);background:var(--panel)">${L('non réalisable', '不可行')}</td>`; const c = mix(v); return `<td style="background:${c.bg};color:${inkOn(c.t)}">${n(v)}°</td>`; }).join('') + '</tr>').join('') + '</tbody>';
   const dh = [['0°', '0', 'q<sub>1</sub>', 166.3], ['90°', '0', `q<sub>2</sub> + ${n(86.9)}°`, 0], ['0°', n(221.3), `q<sub>3</sub> + ${n(3.1)}°`, 0], ['90°', n(32.5), 'q<sub>4</sub>', 235], ['−90°', '0', 'q<sub>5</sub>', 0], ['90°', n(9.25, 2), 'q<sub>6</sub>', null]];
   table('t-dh', ['i', 'α<sub>i</sub>', 'd<sub>i</sub> (mm)', 'θ<sub>i</sub>', 'r<sub>i</sub> (mm)'], dh.map((r, i) => [i + 1, r[0], r[1], r[2], r[3] === null ? n(48.2) + ' + ' + L('100 (scanner)', '100（扫描头）') : n(r[3], r[3] % 1 ? 1 : 0)]));
   const q = [1, 2, 3, 4, 5, 6].map(i => `q<sub>${i}</sub>`);
@@ -168,7 +168,7 @@ film.addEventListener('timeupdate', mark);
 
 /* ---------- state ---------- */
 function all() {
-  document.title = L('Scan dentaire avec le Niryo Ned2', '用 Niryo Ned2 做牙科扫描');
+  document.title = L('Simulation d’un scan dentaire avec le Niryo Ned2', 'Niryo Ned2 牙科扫描仿真');
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === root.lang));
   steps(); drawPath(); drawPlace(); drawTol(); drawMotion(); tables();
   document.dispatchEvent(new Event('scan:change'));
